@@ -1,0 +1,20 @@
+name: ingles_na_pratica
+description: Prática de inglês para situações do cotidiano.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  audioplayers: ^6.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.3.4
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
