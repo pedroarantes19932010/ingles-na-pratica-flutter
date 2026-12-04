@@ -117,7 +117,7 @@ class Session extends StatefulWidget {
 }
 
 class _SessionState extends State<Session> {
-  final player = AudioPlayer();
+  AudioPlayer? player;
   int index = 0;
   int? selected;
   int score = 0;
@@ -126,7 +126,7 @@ class _SessionState extends State<Session> {
 
   @override
   void dispose() {
-    player.dispose();
+    player?.dispose();
     super.dispose();
   }
 
@@ -153,7 +153,7 @@ class _SessionState extends State<Session> {
 
   Future<void> play(Exercise exercise) async {
     try {
-      await player.play(AssetSource('audio/${exercise.id}.mp3'));
+      await (player ??= AudioPlayer()).play(AssetSource('audio/${exercise.id}.mp3'));
     } catch (_) {
       showError('Não foi possível reproduzir o áudio.');
     }

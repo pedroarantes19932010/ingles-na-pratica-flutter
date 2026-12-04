@@ -1,4 +1,4 @@
-// Development plugin. Generates four editable frames in the current Figma file.
+// Development plugin. Generates an editable, clickable prototype in the current Figma file.
 const ink = { r: 0.08, g: 0.17, b: 0.16 };
 const green = { r: 0.09, g: 0.39, b: 0.36 };
 const paper = { r: 0.96, g: 0.98, b: 0.96 };
@@ -29,25 +29,46 @@ function block(parent, label, primary) {
   frame.fills = fill(primary ? green : white);
   text(frame, label, 16, primary ? bold : regular, primary ? white : ink, 310);
   parent.appendChild(frame);
+  return frame;
 }
 
 async function build() {
   await Promise.all([figma.loadFontAsync(regular), figma.loadFontAsync(bold)]);
+  const question = "Podemos remarcar para quarta-feira?";
+  const correct = "Could we reschedule for Wednesday?";
+  const incorrect = "Could we cancel on Wednesday?";
   const screens = [
     ["Início", "Inglês na Prática", "Seu progresso\n0 acertos em 0 tentativas", [
-      ["Remarcar uma aula", false], ["Atender um passageiro", false],
+      ["Remarcar uma aula", true, "Questão"], ["Atender um passageiro", false],
       ["Apresentar-se numa entrevista", false], ["Revisar erros (0)", false],
     ]],
-    ["Questão", "Remarcar uma aula", "Podemos remarcar para quarta-feira?", [
-      ["Could we reschedule for Wednesday?", false],
-      ["Could we cancel on Wednesday?", false], ["Is our class today?", false],
-      ["Conferir", true],
+    ["Questão", "Remarcar uma aula", question, [
+      [correct, false], [incorrect, false, "Resposta selecionada"], ["Is our class today?", false],
     ]],
-    ["Correção", "Remarcar uma aula", "Could we reschedule for Wednesday?\n\nReschedule significa remarcar.", [
-      ["Ouvir em inglês", false], ["Continuar", true],
+    ["Resposta selecionada", "Remarcar uma aula", question, [
+      [correct, false], [incorrect, true], ["Is our class today?", false],
+      ["Conferir", true, "Correção"],
     ]],
-    ["Revisão", "Revisão", "Sessão concluída\n1 de 1 corretas", [["Voltar ao início", true]]],
+    ["Correção", "Remarcar uma aula", "Resposta correta: " + correct +
+      "\n\nReschedule significa remarcar.", [["Voltar ao início", true, "Início com erro"]]],
+    ["Início com erro", "Inglês na Prática", "Seu progresso\n0 acertos em 1 tentativa", [
+      ["Revisar erros (1)", true, "Revisão"], ["Remarcar uma aula", false],
+    ]],
+    ["Revisão", "Revisão", question, [
+      [correct, false, "Revisão selecionada"], [incorrect, false], ["Is our class today?", false],
+    ]],
+    ["Revisão selecionada", "Revisão", question, [
+      [correct, true], [incorrect, false], ["Is our class today?", false],
+      ["Conferir", true, "Revisão concluída"],
+    ]],
+    ["Revisão concluída", "Revisão", "Sessão concluída\n1 de 1 corretas", [
+      ["Voltar ao início", true, "Início após revisão"],
+    ]],
+    ["Início após revisão", "Inglês na Prática", "Seu progresso\n1 acerto em 2 tentativas", [
+      ["Revisar erros (0)", false], ["Reiniciar demonstração", true, "Início"],
+    ]],
   ];
+  const links = [];
   const bounds = figma.viewport.bounds;
   const frames = screens.map(([name, title, prompt, blocks], index) => {
     const frame = figma.createFrame();
@@ -59,15 +80,31 @@ async function build() {
     frame.paddingTop = frame.paddingBottom = 32;
     frame.itemSpacing = 18;
     frame.fills = fill(paper);
-    frame.x = bounds.x + index * 424;
-    frame.y = bounds.y;
+    frame.x = bounds.x + (index % 3) * 424;
+    frame.y = bounds.y + Math.floor(index / 3) * 834;
     text(frame, title, 23, bold, ink, 342);
     text(frame, prompt, 17, regular, ink, 342);
-    blocks.forEach(([label, primary]) => block(frame, label, primary));
+    for (const [label, primary, target] of blocks) {
+      const button = block(frame, label, primary);
+      if (target) links.push({button, target});
+    }
     return frame;
   });
-  figma.currentPage.selection = frames;
+  const byName = new Map(frames.map(frame => [frame.name, frame]));
+  for (const {button, target} of links) {
+    await button.setReactionsAsync([{
+      trigger: {type: "ON_CLICK"},
+      actions: [{
+        type: "NODE",
+        destinationId: byName.get(target).id,
+        navigation: "NAVIGATE",
+        transition: null,
+        preserveScrollPosition: false,
+      }],
+    }]);
+  }
+  figma.currentPage.selection = [frames[0]];
   figma.viewport.scrollAndZoomIntoView(frames);
 }
-build().then(() => figma.closePlugin("Quatro telas criadas."))
+build().then(() => figma.closePlugin("Protótipo navegável criado."))
   .catch(error => figma.closePlugin(String(error)));

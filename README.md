@@ -8,8 +8,8 @@ Aplicativo Android de exercícios de inglês para situações reais. Escolha uma
 | --- | --- |
 | Flutter e Dart | Três lições, seis exercícios, feedback imediato, áudio e resumo da sessão |
 | SQLite | Histórico local e revisão calculada pela resposta mais recente de cada questão |
-| GitHub Actions | Análise estática, teste de persistência e geração de APK de depuração |
-| Design | Gerador de quatro telas editáveis para o Figma em `design/` |
+| GitHub Actions | Análise estática, testes de persistência e de navegação e geração de APK de depuração |
+| Design | Protótipo navegável com nove telas editáveis para o Figma em `design/` |
 
 O aplicativo usa frases e áudios incluídos no projeto. Após a instalação, os exercícios, os áudios e o registro de progresso funcionam sem conexão. O áudio inclui voz sintetizada.
 
@@ -27,4 +27,4 @@ O primeiro comando gera os arquivos de plataforma Android. Execute os testes com
 
 ## Abrir as telas no Figma
 
-No editor de design do Figma Desktop, abra um arquivo. Em **Plugins → Development → Import plugin from manifest**, selecione `design/manifest.json` e execute **Inglês na Prática — telas**. O plugin gera quatro frames editáveis. As telas usam a mesma paleta do aplicativo e mostram o início, a pergunta, a correção e o resultado da revisão.
+No editor de design do Figma Desktop, abra um arquivo. Em **Plugins → Development → Import plugin from manifest**, selecione `design/manifest.json` e execute **Inglês na Prática — telas**. O plugin seleciona a tela inicial. Abra **Present** para simular uma resposta errada, voltar ao início, corrigir a questão na revisão e acompanhar a fila voltar a zero. As nove telas ficam editáveis no arquivo.
