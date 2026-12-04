@@ -53,7 +53,11 @@ class _HomeState extends State<Home> {
         title: title, exercises: exercises, store: progress,
       )),
     );
-    if (mounted) setState(() => summary = progress.load());
+    if (!mounted) return;
+    final refreshed = progress.load();
+    setState(() {
+      summary = refreshed;
+    });
   }
 
   @override
