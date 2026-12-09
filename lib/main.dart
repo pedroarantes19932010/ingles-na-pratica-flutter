@@ -139,6 +139,7 @@ class _SessionState extends State<Session> {
   }
 
   Future<void> check(Exercise exercise) async {
+    if (saving || checked || selected == null) return;
     setState(() => saving = true);
     try {
       final correct = selected == exercise.answer;
