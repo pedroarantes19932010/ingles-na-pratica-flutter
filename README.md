@@ -7,7 +7,7 @@ Aplicativo Android de exercícios de inglês para situações reais. Escolha uma
 | Área | Implementação |
 | --- | --- |
 | Flutter e Dart | Três lições, seis exercícios, feedback imediato, áudio e resumo da sessão |
-| SQLite | Histórico local e revisão calculada pela resposta mais recente de cada questão |
+| SQLite | Histórico local e consultas SQLite que calculam os totais e a fila de revisão sem carregar todas as tentativas na memória |
 | GitHub Actions | Análise estática, testes de persistência e de navegação e geração de APK de depuração |
 | Design | Protótipo navegável com nove telas editáveis para o Figma em `design/` |
 
@@ -24,6 +24,8 @@ flutter run
 ```
 
 O primeiro comando gera os arquivos de plataforma Android. Execute os testes com `flutter test`. Em Linux, o teste SQLite pode precisar de `libsqlite3-dev`. O workflow inclui o APK de depuração como artefato quando a execução é bem-sucedida.
+
+Ao atualizar de uma instalação anterior, o banco local é migrado para adicionar um índice sem apagar as tentativas. Os totais contam todo o histórico; a fila de revisão usa apenas a tentativa mais recente de cada questão.
 
 ## Abrir as telas no Figma
 
